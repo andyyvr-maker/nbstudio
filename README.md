@@ -1,6 +1,6 @@
 # N. B. Studio 品牌網站
 
-YouTube 頻道 [N. B. Studio](https://www.youtube.com/@n.b.studio4666) 的品牌形象網站：WebGL 水波首屏，往下捲一鏡到底看完所有影片。
+YouTube 頻道 [N. B. Studio](https://www.youtube.com/@n.b.studio4666) 的品牌形象網站：扭蛋機首屏，轉旋鈕隨機播一支；下方可搜尋，並依 11 個主題瀏覽全部影片。
 
 ## 自動更新
 
@@ -20,10 +20,12 @@ GitHub Actions 每天台灣時間早上 6:00 執行 `scripts/update.py`：
 
 | 檔案 | 用途 |
 |---|---|
-| `src.html` | 版面、樣式與 3D 程式（模板） |
+| `src.html` | 版面、樣式與互動程式（模板） |
 | `data.json` | 影片資料：`[id, 標題, 是否Shorts, 觀看次數, [播放清單index]]` |
 | `playlists.json` | 要追蹤的播放清單 |
-| `assets/logo.jpg` | 頻道 logo |
+| `assets/logo.jpg` | 頻道 logo（原圖） |
+| `assets/logo-round.jpg` | 網頁上使用的 logo |
+| `assets/og.jpg` | 分享到社群時的預覽圖 |
 | `scripts/build.py` | 組成單一檔案 `index.html` |
 | `scripts/update.py` | 從 RSS 抓新影片 |
 | `index.html` | 產生出來的網站（不要直接改） |
