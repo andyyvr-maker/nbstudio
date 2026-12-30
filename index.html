@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>N. B. Studio｜不廢話的 AI、古詩與冷知識</title>
-<meta name="description" content="N. B. Studio（No Bullshit!）：AI 趨勢、飛行健康、三十六計、漫話三國、唐詩與生活驚喜。281 支影片，一鏡看完。">
+<meta name="description" content="N. B. Studio（No Bullshit!）：AI 趨勢、飛行健康、三十六計、漫話三國、唐詩與生活驚喜。281 支影片，轉一顆來看。">
 <meta name="theme-color" content="#B4F0E4">
-<meta property="og:type" content="website"><meta property="og:url" content="https://andyyvr-maker.github.io/nbstudio/"><meta property="og:title" content="N. B. Studio｜不廢話的 AI、古詩與冷知識"><meta property="og:description" content="N. B. Studio（No Bullshit!）：AI 趨勢、飛行健康、三十六計、漫話三國、唐詩與生活驚喜。281 支影片，一鏡看完。"><meta property="og:image" content="https://andyyvr-maker.github.io/nbstudio/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:url" content="https://andyyvr-maker.github.io/nbstudio/"><meta property="og:title" content="N. B. Studio｜不廢話的 AI、古詩與冷知識"><meta property="og:description" content="N. B. Studio（No Bullshit!）：AI 趨勢、飛行健康、三十六計、漫話三國、唐詩與生活驚喜。281 支影片，轉一顆來看。"><meta property="og:image" content="https://andyyvr-maker.github.io/nbstudio/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo-round.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -145,7 +145,7 @@ html:lang(zh-Hans){--sans:'Noto Sans SC','Noto Sans TC',system-ui,sans-serif}
   <section class="hero" id="hero" aria-label="N. B. Studio 頻道首頁" data-i18n-aria="heroAria">
     <div class="copy">
       <h1 data-i18n-html="heroH1">不廢話，<br>直接講重點。</h1>
-      <p data-i18n="heroP">N. B. 是 No Bullshit 的縮寫。這裡聊 AI 趨勢、飛行健康、三十六計、三國和唐詩，也記下生活裡的小驚喜。往下捲，281 支影片沿著同一條航線看完。</p>
+      <p data-i18n="heroP">N. B. 是 No Bullshit 的縮寫。這裡聊 AI 趨勢、飛行健康、三十六計、三國和唐詩，也記下生活裡的小驚喜。281 支影片都在這台扭蛋機裡，轉一顆來看看。</p>
       <div class="acts">
         <button class="knob" type="button" id="startBtn"><i aria-hidden="true"></i></button>
         <div><label for="startBtn" data-i18n="start">開始看影片</label><a href="https://www.youtube.com/@n.b.studio4666" target="_blank" rel="noopener" data-i18n="toYT">到 YouTube 頻道</a></div>
@@ -154,7 +154,7 @@ html:lang(zh-Hans){--sans:'Noto Sans SC','Noto Sans TC',system-ui,sans-serif}
     <div id="pile"></div>
   </section>
   <section class="browse" id="journey" aria-label="依主題瀏覽影片" data-i18n-aria="journeyAria">
-    <div class="bh"><h2 id="list" tabindex="-1" data-i18n="libH2">全部影片</h2><div><p data-i18n="intro">穿過標誌，11 個主題、281 支影片排在同一條航線上。</p><p data-i18n="libP">281 支影片，依 11 個主題排列。點任一支直接播放。</p></div></div>
+    <div class="bh"><h2 id="list" tabindex="-1" data-i18n="libH2">全部影片</h2><div><p data-i18n="intro">一種顏色，一個主題。挑你喜歡的顏色往下看。</p><p data-i18n="libP">281 支影片，依 11 個主題排列。點任一支直接播放。</p></div></div>
     <div class="tools">
       <div class="find" role="search"><label class="sr" for="q" data-i18n="searchLabel">搜尋影片</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search"><button type="button" id="qx" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <nav class="chips" id="chips" aria-label="主題" data-i18n-aria="railAria"></nav>
@@ -242,10 +242,10 @@ const STR={
 'zh-Hant':{
  searchLabel:'搜尋影片', searchPh:'搜尋影片標題或主題', clear:'清除搜尋', found:'找到 {n} 支符合「{q}」的影片', foundOne:'', none:'找不到符合「{q}」的影片，換個關鍵字試試。', pick:'隨機播一支', more:'展開全部 {n} 支', less:'收合',
  title:'N. B. Studio｜不廢話的 AI、古詩與冷知識',
- metaDesc:'N. B. Studio（No Bullshit!）：AI 趨勢、飛行健康、三十六計、漫話三國、唐詩與生活驚喜。{total} 支影片，一鏡看完。',
+ metaDesc:'N. B. Studio（No Bullshit!）：AI 趨勢、飛行健康、三十六計、漫話三國、唐詩與生活驚喜。{total} 支影片，轉一顆來看。',
  skip:'跳到影片列表', brandAria:'N. B. Studio 回到頂端', navAria:'主要操作', list:'影片列表', subscribe:'訂閱頻道',
  heroAria:'N. B. Studio 頻道首頁', heroH1:'不廢話，<br>直接講重點。',
- heroP:'N. B. 是 No Bullshit 的縮寫。這裡聊 AI 趨勢、飛行健康、三十六計、三國和唐詩，也記下生活裡的小驚喜。往下捲，{total} 支影片沿著同一條航線看完。',
+ heroP:'N. B. 是 No Bullshit 的縮寫。這裡聊 AI 趨勢、飛行健康、三十六計、三國和唐詩，也記下生活裡的小驚喜。{total} 支影片都在這台扭蛋機裡，轉一顆來看看。',
  start:'開始看影片', toYT:'到 YouTube 頻道', hint:'移動游標，攪動水面', journeyAria:'依主題瀏覽影片', railAria:'主題',
  logoAlt:'N. B. Studio 標誌', footP:'每週持續更新 AI、知識與生活的短片。看到喜歡的主題，訂閱後就不會錯過下一支。也歡迎留言分享你的故事。',
  footSub:'訂閱 N. B. Studio', browseAll:'瀏覽全部影片', footSmall:'© N. B. Studio。影片與縮圖皆來自 YouTube 頻道 @n.b.studio4666。',
@@ -255,7 +255,7 @@ const STR={
  playerAria:'播放影片', watchYT:'在 YouTube 觀看', libAria:'全部影片列表', lclose:'關閉列表', libH2:'全部影片', libP:'{total} 支影片，依 11 個主題排列。點任一支直接播放。',
  libCount:'（{n} 支）', video:'影片', shorts:'Shorts', untitled:'N. B. Studio 影片', sep:'｜',
  views:'{n} 次觀看', views10k:'{n} 萬次觀看', tip:'{kind}，{views}，點擊播放',
- intro:'穿過標誌，11 個主題、{total} 支影片排在同一條航線上。',
+ intro:'一種顏色，一個主題。挑你喜歡的顏色往下看。',
  countBase:'{n} 支影片', countSome:'，其中 {sh} 支 Shorts', countAll:'，全是 Shorts', countTail:'。點卡片直接播放。',
  outroH2:'不廢話，下一支見。', outroP:'新影片會先出現在 YouTube。訂閱 N. B. Studio，AI、飛行和古詩的新內容都不會錯過。',
  ownerTag:'站長', ownerAs:'以 <b>N. B. Studio 站長</b> 身分回覆 {name}', ownerReplyLabel:'站長回覆內容', ownerPh:'寫下給 {name} 的回覆…',
@@ -274,10 +274,10 @@ const STR={
 en:{
  searchLabel:'Search videos', searchPh:'Search titles or topics', clear:'Clear search', found:'{n} videos match “{q}”', foundOne:'1 video matches “{q}”', none:'No videos match “{q}”. Try another word.', pick:'Play a random one', more:'Show all {n}', less:'Show less',
  title:'N. B. Studio | No-nonsense AI, poetry and fun facts',
- metaDesc:'N. B. Studio (No Bullshit!): AI trends, flight health, the 36 Stratagems, the Three Kingdoms, Tang poetry and little surprises. {total} videos in one continuous flight.',
+ metaDesc:'N. B. Studio (No Bullshit!): AI trends, flight health, the 36 Stratagems, the Three Kingdoms, Tang poetry and little surprises. {total} videos. Give the knob a turn.',
  skip:'Skip to the video list', brandAria:'N. B. Studio, back to top', navAria:'Main actions', list:'Videos', subscribe:'Subscribe',
  heroAria:'N. B. Studio channel home', heroH1:'No nonsense.<br>Straight to the point.',
- heroP:'N. B. stands for No Bullshit. The channel covers AI trends, flight health, the 36 Stratagems, the Three Kingdoms and Tang poetry, plus little surprises from everyday life. Scroll down to see all {total} videos along one flight path.',
+ heroP:'N. B. stands for No Bullshit. The channel covers AI trends, flight health, the 36 Stratagems, the Three Kingdoms and Tang poetry, plus little surprises from everyday life. All {total} videos are in this capsule machine. Turn the knob and see what drops out.',
  start:'Start watching', toYT:'Visit the YouTube channel', hint:'Move your cursor to stir the water', journeyAria:'Browse videos by topic', railAria:'Topics',
  logoAlt:'N. B. Studio logo', footP:'New short videos on AI, knowledge and life every week. Subscribe so you don\'t miss the next one, and feel free to leave a message with your own story.',
  footSub:'Subscribe to N. B. Studio', browseAll:'Browse all videos', footSmall:'© N. B. Studio. Videos and thumbnails come from the YouTube channel @n.b.studio4666. Video titles are shown in their original language.',
@@ -287,7 +287,7 @@ en:{
  playerAria:'Play video', watchYT:'Watch on YouTube', libAria:'All videos', lclose:'Close list', libH2:'All videos', libP:'{total} videos in 11 topics. Click any of them to play.',
  libCount:' ({n} videos)', video:'Video', shorts:'Short', untitled:'N. B. Studio video', sep:' | ',
  views:'{n} views', views10k:'{n} views', tip:'{kind}, {views}. Click to play.',
- intro:'Fly through the logo: 11 topics and {total} videos along one flight path.',
+ intro:'One color, one topic. Pick a color you like and scroll down.',
  countBase:'{n} videos', countSome:', {sh} of them Shorts', countAll:', all Shorts', countTail:'. Click a card to play.',
  outroH2:'No nonsense. See you in the next one.', outroP:'New videos show up on YouTube first. Subscribe to N. B. Studio so you don\'t miss new AI, flight and poetry videos.',
  ownerTag:'Owner', ownerAs:'Replying as <b>N. B. Studio (owner)</b> to {name}', ownerReplyLabel:'Owner reply', ownerPh:'Write a reply to {name}…',
