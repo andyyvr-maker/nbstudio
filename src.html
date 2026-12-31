@@ -162,7 +162,21 @@ html:lang(zh-Hans){--sans:'Noto Sans SC','Noto Sans TC',system-ui,sans-serif}
     <div id="results" hidden></div>
     <div id="topics"></div>
   </section>
-  <section class="outro"><h2 data-i18n="outroH2">不廢話，下一支見。</h2><p data-i18n="outroP">新影片會先出現在 YouTube。訂閱 N. B. Studio，AI、飛行和古詩的新內容都不會錯過。</p><a class="btn solid" href="https://www.youtube.com/@n.b.studio4666?sub_confirmation=1" target="_blank" rel="noopener" data-i18n="subscribe">訂閱頻道</a></section>
+<section style="max-width:1000px;margin:0 auto;padding:48px 16px;">
+  <h2 style="text-align:center;">🧰 AI 工具箱</h2>
+  <p style="text-align:center;">生活訊息、冰箱料理、健康計算、航空貨運，免費使用，也可下載離線版。</p>
+  <iframe id="nb-toolbox" src="nbstudio-tools-upload/tools/?embed=1"
+          style="width:100%;border:0;display:block;" height="760"
+          loading="lazy" title="AI 工具箱"></iframe>
+</section>
+<script>
+window.addEventListener("message", function (e) {
+  if (e.data && e.data.type === "nb-toolbox-height") {
+    document.getElementById("nb-toolbox").style.height = e.data.height + "px";
+  }
+});
+</script>
+ <section class="outro"><h2 data-i18n="outroH2">不廢話，下一支見。</h2><p data-i18n="outroP">新影片會先出現在 YouTube。訂閱 N. B. Studio，AI、飛行和古詩的新內容都不會錯過。</p><a class="btn solid" href="https://www.youtube.com/@n.b.studio4666?sub_confirmation=1" target="_blank" rel="noopener" data-i18n="subscribe">訂閱頻道</a></section>
 </main>
 <footer>
   <img src="assets/logo-round.jpg" alt="N. B. Studio 標誌" data-i18n-alt="logoAlt" width="190" height="190" loading="lazy">
