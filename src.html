@@ -162,7 +162,7 @@ html:lang(zh-Hans){--sans:'Noto Sans SC','Noto Sans TC',system-ui,sans-serif}
     <div id="results" hidden></div>
     <div id="topics"></div>
   </section>
-<section style="max-width:1000px;margin:0 auto;padding:48px 16px;">
+<section id="ai-toolbox" style="max-width:1000px;margin:0 auto;padding:48px 16px;">
   <h2 style="text-align:center;">🧰 AI 工具箱</h2>
   <p style="text-align:center;">生活訊息、冰箱料理、健康計算、航空貨運，免費使用，也可下載離線版。</p>
   <iframe id="nb-toolbox" src="nbstudio-tools-upload/tools/?embed=1"
@@ -737,5 +737,7 @@ $('#gbBtn2').onclick=()=>$('#gbBtn').click();
 document.addEventListener('error',e=>{ if(e.target.tagName==='IMG'&&/ytimg/.test(e.target.src)) e.target.style.visibility='hidden'; },true);
 applyStatic();
 </script>
+<a href="#ai-toolbox" style="position:fixed;right:18px;bottom:18px;z-index:9999;background:#f5b301;color:#0d1b2a;font-weight:700;font-size:16px;padding:13px 20px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35);">🧰 AI 工具箱</a>
+ <style>html{scroll-behavior:smooth;}</style>
 </body>
 </html>
