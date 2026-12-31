@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N. B. AI 工具箱</title>
+<meta name="description" content="生活訊息助手、冰箱料理助手、健康生活計算器、航空貨運小幫手。免費、離線可用，可嵌入網頁，AI 功能使用你自己的 API key。">
+<style>
+:root{
+  --navy:#031428; --navy2:#0a2a4a; --gold:#f5c542; --ink:#1c2733; --muted:#5b6b7a;
+  --bg:transparent; --card:#ffffff; --line:#dde4ec; --ok:#1a7f4b; --warn:#b3261e; --soft:#eef3f9;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+/* 嵌入友善：整個工具箱是一張卡片，寬度跟著宿主網頁走 */
+.toolbox{max-width:960px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tb-head{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tb-head h1{margin:0;font-size:24px;letter-spacing:.5px}
+.tb-head h1 .gold{color:var(--gold)}
+.tb-head p{margin:3px 0 0;color:#c7d6e6;font-size:13.5px;line-height:1.55}
+.tb-head .spacer{flex:1}
+body.embed .tb-head p, body.embed .tb-foot{display:none}
+button.dl{background:var(--gold);color:#231a00;border:0;border-radius:9px;padding:11px 18px;font-size:15px;
+  font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+button.dl:hover{filter:brightness(1.06)}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px 0}
+nav.tabs button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
+  padding:9px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+nav.tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+section.tool{display:none;padding:18px 20px 22px}
+section.tool.active{display:block}
+section.tool h2{margin:0 0 6px;font-size:21px}
+section.tool .desc{color:var(--muted);margin:0 0 16px;line-height:1.65;font-size:14.5px}
+label{display:block;font-size:14px;font-weight:700;margin:13px 0 6px}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;
+  font-family:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:96px;line-height:1.65;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+button.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-size:15px;cursor:pointer;font-family:inherit;font-weight:700}
+button.btn.gold{background:var(--gold);color:#231a00}
+button.btn.ghost{background:var(--soft);color:var(--navy)}
+button.btn:disabled{opacity:.55;cursor:wait}
+.share{display:none;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.share.show{display:flex}
+.share .lbl{font-size:14px;font-weight:700;color:var(--muted)}
+.share button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;font-size:14px;cursor:pointer;font-family:inherit}
+.share button:hover{background:var(--soft)}
+.summary{background:var(--soft);border-radius:10px;padding:14px 16px;margin-top:18px;line-height:1.8;font-size:15px;display:none}
+pre.out{background:#0d1b2a;color:#e6eef6;border-radius:10px;padding:16px;white-space:pre-wrap;line-height:1.75;font-size:14.5px;display:none;margin-top:16px}
+.note{font-size:13.5px;color:var(--muted);line-height:1.7;margin-top:14px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.kv div{background:var(--soft);border-radius:10px;padding:12px 14px}
+.kv b{display:block;font-size:21px;color:var(--navy)}
+.kv span{font-size:13px;color:var(--muted)}
+.recipe{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px;line-height:1.7;font-size:14.5px}
+.recipe h3{margin:0 0 4px;font-size:17px}
+.recipe .miss{color:var(--warn);font-weight:700}
+.recipe .have{color:var(--ok);font-weight:700}
+.tb-foot{color:var(--muted);font-size:13px;line-height:1.8;padding:0 20px 18px}
+.notice{display:none;background:#fff8e6;border:1px solid #f0d48a;color:#6b5200;border-radius:10px;
+  padding:11px 14px;margin-top:14px;font-size:14px;line-height:1.65}
+.notice.show{display:block}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%) translateY(-16px);background:var(--navy);
+  color:#fff;border-radius:10px;padding:12px 20px;font-size:15px;opacity:0;pointer-events:none;
+  transition:all .25s;z-index:99;max-width:90%;text-align:center;line-height:1.55}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.dl-panel{display:none;background:var(--soft);border-bottom:1px solid var(--line);padding:14px 20px 16px}
+.dl-panel.show{display:block}
+.dl-panel .dl-title{font-weight:800;margin-bottom:10px}
+.dl-panel .dl-sub{font-weight:700;color:var(--muted);margin:12px 0 8px;font-size:14px}
+.dl-panel button{display:inline-block;margin:0 8px 8px 0;border:1px solid var(--line);background:#fff;
+  border-radius:9px;padding:10px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+.dl-panel button:hover{background:#fff;border-color:var(--navy)}
+select,input,textarea{font-size:16px}
+@media(max-width:560px){ .tb-head h1{font-size:20px} section.tool{padding:16px 14px 20px} }
+.keytag{display:inline-block;font-size:11px;line-height:1;padding:3px 7px;border-radius:999px;margin-left:6px;vertical-align:2px;font-weight:600}
+.keytag.free{background:#e6f4ea;color:#137333}
+.keytag.need{background:#fef7e0;color:#b06000}
+.key-legend{font-size:13px;color:#5f6368;margin:6px 0 0}
+.share-panel{display:none;width:100%;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7}
+.share-panel.show{display:block}
+.share-panel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.share-panel input[type=email]{flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px;font-family:inherit}
+.share-panel textarea{width:100%;min-height:70px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="toolbox" id="toolbox">
+  <div class="tb-head">
+    <div>
+      <h1>N. B. <span class="gold">AI 工具箱</span></h1>
+      <p>日常生活與航空貨運的實用小工具。基本功能免費、離線可用、資料不離開你的電腦；AI 功能使用你自己的 API key。</p>
+      <p class="key-legend"><span class="keytag free">免 API key</span> 基本功能、分享與下載，離線就能用　<span class="keytag need">需 API key</span> AI 進階功能，需填自己的 key；沒填 key 時會先給離線版結果。</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="dl" id="btnDownload" type="button">⬇ 下載離線版<span class="keytag free">免 API key</span></button>
+  </div>
+
+  <div class="dl-panel" id="dlPanel">
+    <div class="dl-title">下載離線版（HTML 檔，下載後離線打開就能用）</div>
+    <button type="button" data-dl="package">📦 打包下載（4 個工具一次下載，ZIP）</button>
+    <div class="dl-sub">或個別下載單一工具（HTML）：</div>
+    <button type="button" data-dl="t1">✉️ 生活訊息助手</button>
+    <button type="button" data-dl="t2">🍳 冰箱料理助手</button>
+    <button type="button" data-dl="t3">❤️ 健康生活計算器</button>
+    <button type="button" data-dl="t4">✈️ 航空貨運小幫手</button>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="t1" class="active">✉️ 生活訊息助手</button>
+    <button data-tab="t2">🍳 冰箱料理助手</button>
+    <button data-tab="t3">❤️ 健康生活計算器</button>
+    <button data-tab="t4">✈️ 航空貨運小幫手</button>
+    <button data-tab="t5">⚙️ AI 設定</button>
+  </nav>
+
+  <!-- ============ 生活訊息助手 ============ -->
+  <section class="tool active" id="t1">
+    <h2>生活訊息助手</h2>
+    <p class="desc">請假、道謝、道歉、邀約、催回覆、退換貨……選情境、填重點，一鍵產生得體的訊息，可直接分享到 LINE、郵件或微信。</p>
+    <div class="grid">
+      <div><label for="mScene">情境</label>
+        <select id="mScene">
+          <option value="leave">向主管請假</option>
+          <option value="thanks">道謝</option>
+          <option value="sorry">道歉</option>
+          <option value="invite">邀約聚餐/見面</option>
+          <option value="followup">禮貌催回覆</option>
+          <option value="refund">退換貨/客訴</option>
+          <option value="appointment">預約/改期</option>
+          <option value="repair">請房東維修</option>
+          <option value="congrats">祝賀</option>
+          <option value="condolence">慰問關心</option>
+        </select></div>
+      <div><label for="mName">對方稱呼</label><input id="mName" type="text" value="王經理" placeholder="例如 王經理、小美"></div>
+      <div><label for="mTone">語氣</label>
+        <select id="mTone"><option value="polite">禮貌正式</option><option value="warm">親切溫暖</option><option value="short">簡短直接</option></select></div>
+      <div><label for="mLang">語言</label>
+        <select id="mLang"><option value="zh">中文</option><option value="en">英文</option><option value="both">中英雙語</option></select></div>
+    </div>
+    <label for="mPoints">重點內容（時間、原因、想說的話）</label>
+    <textarea id="mPoints" placeholder="例如：下週一上午要陪家人回診，想請半天假，工作會先交代好。">下週一上午要陪家人回診，想請半天假，工作會先交代好。</textarea>
+    <div class="row">
+      <button class="btn gold" id="btnMsg" type="button">產生訊息<span class="keytag free">免 API key</span></button>
+      <button class="btn" id="btnAiMsg" type="button">AI 潤飾得更自然<span class="keytag need">需 API key</span></button>
+    </div>
+    <div class="notice" id="noteMsg"></div>
+    <pre class="out" id="outMsg"></pre>
+    <div class="share" id="shareMsg"></div>
+    <p class="note">送出前請檢查內容是否符合你的情況；AI 潤飾需要先到「AI 設定」填入你自己的 API key。</p>
+  </section>
+
+  <!-- ============ 冰箱料理助手 ============ -->
+  <section class="tool" id="t2">
+    <h2>冰箱料理助手</h2>
+    <p class="desc">輸入冰箱裡現有的食材，馬上配對能做的家常菜，列出還缺什麼；也可以用 AI 依你的食材、人數與口味產生專屬食譜和採買清單。</p>
+    <label for="fIng">現有食材（用逗號或空格分隔）</label>
+    <textarea id="fIng" placeholder="例如：雞蛋、番茄、高麗菜、豬肉、蒜、蔥">雞蛋、番茄、高麗菜、蒜</textarea>
+    <div class="grid">
+      <div><label for="fServ">人數</label><input id="fServ" type="number" value="2" min="1" max="20"></div>
+      <div><label for="fTime">希望料理時間</label>
+        <select id="fTime"><option value="15">15 分鐘內</option><option value="30" selected>30 分鐘內</option><option value="60">1 小時內</option><option value="999">不限</option></select></div>
+      <div><label for="fPref">口味/忌口</label><input id="fPref" type="text" placeholder="例如：少油、不吃辣、素食"></div>
+    </div>
+    <div class="row">
+      <button class="btn gold" id="btnRecipe" type="button">配對家常菜<span class="keytag free">免 API key</span></button>
+      <button class="btn" id="btnAiRecipe" type="button">AI 產生專屬食譜<span class="keytag need">需 API key</span></button>
+    </div>
+    <div id="recipeList"></div>
+    <div class="notice" id="noteRecipe"></div>
+    <pre class="out" id="outRecipe"></pre>
+    <div class="share" id="shareRecipe"></div>
+    <p class="note">配對結果為家常菜建議，份量與調味請依個人口味調整；食物保存與衛生請自行注意。</p>
+  </section>
+
+  <!-- ============ 健康生活計算器 ============ -->
+  <section class="tool" id="t3">
+    <h2>健康生活計算器</h2>
+    <p class="desc">算 BMI、每日熱量需求（TDEE）、建議飲水量與睡眠起床時間；也可以用 AI 依你的目標產生一週飲食運動建議。</p>
+    <div class="grid">
+      <div><label for="hSex">性別</label><select id="hSex"><option value="m">男</option><option value="f">女</option></select></div>
+      <div><label for="hAge">年齡</label><input id="hAge" type="number" value="40" min="5" max="110"></div>
+      <div><label for="hHeight">身高（cm）</label><input id="hHeight" type="number" value="170" min="80" max="250"></div>
+      <div><label for="hWeight">體重（kg）</label><input id="hWeight" type="number" value="68" min="20" max="300" step="0.1"></div>
+      <div><label for="hAct">活動量</label>
+        <select id="hAct">
+          <option value="1.2">久坐（辦公室）</option>
+          <option value="1.375" selected>輕度（每週運動 1–3 天）</option>
+          <option value="1.55">中度（每週運動 3–5 天）</option>
+          <option value="1.725">高度（每週運動 6–7 天）</option>
+        </select></div>
+      <div><label for="hGoal">目標</label>
+        <select id="hGoal"><option value="maintain">維持體重</option><option value="lose">減重</option><option value="gain">增肌增重</option></select></div>
+      <div><label for="hBed">預計就寢時間</label><input id="hBed" type="time" value="23:00"></div>
+      <div><label for="hPref">飲食偏好/忌口</label><input id="hPref" type="text" placeholder="例如：不吃牛、少外食"></div>
+    </div>
+    <div class="row">
+      <button class="btn gold" id="btnHealth" type="button">計算<span class="keytag free">免 API key</span></button>
+      <button class="btn" id="btnAiHealth" type="button">AI 產生一週建議<span class="keytag need">需 API key</span></button>
+    </div>
+    <div class="kv" id="healthKv" style="display:none"></div>
+    <div class="summary" id="sumHealth"></div>
+    <div class="notice" id="noteHealth"></div>
+    <pre class="out" id="outHealth"></pre>
+    <div class="share" id="shareHealth"></div>
+    <p class="note">本工具為一般健康資訊估算，不是醫療建議；有慢性病、懷孕或用藥情況，請諮詢醫師或營養師。</p>
+  </section>
+
+  <!-- ============ 航空貨運小幫手 ============ -->
+  <section class="tool" id="t4">
+    <h2>航空貨運小幫手</h2>
+    <p class="desc">計算材積重與計費重、檢查是否超出分配容量（配額），並產生中英雙語的準時／延誤／改艙／分批通知信，可直接分享到郵件、LINE 或微信。</p>
+    <div class="grid">
+      <div><label for="cL">長（cm）</label><input id="cL" type="number" value="120" min="0"></div>
+      <div><label for="cW">寬（cm）</label><input id="cW" type="number" value="80" min="0"></div>
+      <div><label for="cH">高（cm）</label><input id="cH" type="number" value="60" min="0"></div>
+      <div><label for="cPcs">件數</label><input id="cPcs" type="number" value="10" min="1"></div>
+      <div><label for="cKg">每件實重（kg）</label><input id="cKg" type="number" value="45" min="0" step="0.1"></div>
+      <div><label for="cDiv">材積除數</label>
+        <select id="cDiv"><option value="6000" selected>6000（空運常用）</option><option value="5000">5000</option></select></div>
+      <div><label for="cCap">分配容量（kg，選填）</label><input id="cCap" type="number" placeholder="例如 800" min="0"></div>
+      <div><label for="cType">貨物類型</label>
+        <select id="cType"><option>一般貨</option><option>急件</option><option>醫療用品</option><option>易腐貨</option><option>危險品</option><option>航空器材</option></select></div>
+      <div><label for="cSit">狀況</label>
+        <select id="cSit">
+          <option value="ontime">航班準時</option>
+          <option value="delay">航班延誤</option>
+          <option value="rebook">改訂後續航班</option>
+          <option value="split">艙位問題，需分批出貨</option>
+        </select></div>
+      <div><label for="cFlight">航班號（選填）</label><input id="cFlight" type="text" placeholder="例如 CI-123"></div>
+      <div><label for="cCust">客戶稱呼（選填）</label><input id="cCust" type="text" placeholder="例如 王先生"></div>
+    </div>
+    <div class="row">
+      <button class="btn gold" id="btnCargo" type="button">計算並產生通知信<span class="keytag free">免 API key</span></button>
+      <button class="btn" id="btnAiPolish" type="button">AI 潤飾通知信<span class="keytag need">需 API key</span></button>
+    </div>
+    <div class="kv" id="cargoKv" style="display:none"></div>
+    <div class="summary" id="sumCargo"></div>
+    <div class="notice" id="noteCargo"></div>
+    <pre class="out" id="outCargo"></pre>
+    <div class="share" id="shareCargo"></div>
+    <p class="note">材積重＝長×寬×高÷除數；計費重取實重與材積重較大者。各航空公司除數、進位與優先規則不同，本工具僅供試算與通知草稿，正式作業請以航空公司規定為準。</p>
+  </section>
+
+  <!-- ============ AI 設定 ============ -->
+  <section class="tool" id="t5">
+    <h2>AI 設定（使用你自己的 key）</h2>
+    <p class="desc">AI 潤飾、食譜、健康建議等功能會直接從你的瀏覽器連到你指定的 AI 服務，key 只存在你這台電腦的瀏覽器裡，不會傳給我們，也不會被包進下載的離線版檔案。沒有 key 也沒關係，各工具的基本功能都能離線使用。</p>
+    <label for="aiKey">API key</label>
+    <input id="aiKey" type="password" placeholder="sk-..." autocomplete="off">
+    <div class="grid">
+      <div><label for="aiBase">服務位址（OpenAI 相容格式）</label><input id="aiBase" type="text" value="https://api.openai.com/v1"></div>
+      <div><label for="aiModel">模型名稱</label><input id="aiModel" type="text" value="gpt-4o-mini"></div>
+    </div>
+    <div class="row">
+      <button class="btn gold" id="btnSaveAi" type="button">儲存設定</button>
+      <button class="btn ghost" id="btnClearAi" type="button">清除 key</button>
+    </div>
+    <div class="summary" id="sumAi"></div>
+    <p class="note">提醒：不要把 key 分享給別人，也不要在公用電腦上儲存。AI 產生的內容請人工檢查後再使用或寄出。</p>
+  </section>
+
+  <div class="tb-foot">
+    N. B. AI 工具箱 v0.11｜基本功能在本機運算，不上傳你的資料。AI 功能由你自己的 API key 直接連線至你指定的服務，費用與內容由該服務計算。健康與貨運試算僅供參考。
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* 提示一律顯示在頁面內（嵌入 iframe 時 alert 常被瀏覽器擋掉，看起來像按鈕沒作用） */
+let toastTimer = null;
+function showToast(msg){
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("show"), 4200);
+}
+function showNotice(id, msg){ const el=$(id); el.textContent = msg; el.classList.add("show"); reportHeight(); }
+function hasKey(){ return !!$("aiKey").value.trim(); }
+const NO_KEY_NOTE = "尚未設定 API key，先提供離線版結果。到「AI 設定」填入你自己的 key 後，可用 AI 產生專屬版本。";
+
+/* 嵌入模式：網址加 ?embed=1 時隱藏說明文字；並把高度回報給宿主網頁自動調整 iframe */
+if (/[?&]embed=1/.test(location.search)) document.body.classList.add("embed");
+function reportHeight(){
+  try{ parent.postMessage({ type:"nb-toolbox-height", height: document.getElementById("toolbox").offsetHeight + 4 }, "*"); }catch(e){}
+}
+window.addEventListener("load", reportHeight);
+window.addEventListener("resize", reportHeight);
+if (window.ResizeObserver) new ResizeObserver(reportHeight).observe(document.getElementById("toolbox"));
+
+/* 下載離線版：可個別下載單一工具，或打包下載 ZIP（完整工具箱＋4 個個別工具） */
+const TOOL_NAMES = { t1:"生活訊息助手", t2:"冰箱料理助手", t3:"健康生活計算器", t4:"航空貨運小幫手" };
+function saveFile(name, blob){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+}
+function makeStandalone(tabId){
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll(".out,.notice,.summary").forEach(el=>{ el.textContent=""; el.classList.remove("show"); el.style.display="none"; });
+  clone.querySelectorAll(".kv,#recipeList").forEach(el=>{ el.innerHTML=""; el.style.display="none"; });
+  const panel = clone.querySelector("#dlPanel"); if(panel) panel.classList.remove("show");
+  const toast = clone.querySelector("#toast"); if(toast) toast.classList.remove("show");
+  if(tabId){
+    clone.querySelectorAll("section.tool").forEach(s=>{
+      if(s.id !== tabId && s.id !== "t5") s.remove();
+      else s.classList.toggle("active", s.id === tabId);
+    });
+    clone.querySelectorAll("nav.tabs button").forEach(b=>{
+      if(b.dataset.tab !== tabId && b.dataset.tab !== "t5") b.remove();
+      else b.classList.toggle("active", b.dataset.tab === tabId);
+    });
+    const name = TOOL_NAMES[tabId];
+    clone.querySelector("title").textContent = "N. B. " + name;
+    clone.querySelector(".tb-head h1").innerHTML = "N. B. <span class=\"gold\">" + name + "</span>";
+    const stub = document.createElement("script");
+    stub.textContent = "window.__NB_SINGLE='" + tabId + "';" +
+      "['mScene','mName','mTone','mLang','mPoints','btnMsg','btnAiMsg','noteMsg','outMsg','shareMsg'," +
+      "'fIng','fServ','fTime','fPref','btnRecipe','btnAiRecipe','recipeList','noteRecipe','outRecipe','shareRecipe'," +
+      "'hSex','hAge','hHeight','hWeight','hAct','hGoal','hBed','hPref','btnHealth','btnAiHealth','healthKv','sumHealth','noteHealth','outHealth','shareHealth'," +
+      "'cL','cW','cH','cPcs','cKg','cDiv','cCap','cType','cSit','cFlight','cCust','btnCargo','btnAiPolish','cargoKv','sumCargo','noteCargo','outCargo','shareCargo']" +
+      ".forEach(function(id){if(!document.getElementById(id)){var d=document.createElement('div');d.id=id;d.style.display='none';document.body.appendChild(d);}});";
+    const mainScript = clone.querySelector("script");
+    mainScript.parentNode.insertBefore(stub, mainScript);
+  }
+  return "<!DOCTYPE html>\n" + clone.outerHTML;
+}
+/* 簡易 ZIP（store 模式）產生器，打包下載用 */
+const CRC_TABLE = (()=>{ const tb=[]; for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320 ^ (c>>>1) : c>>>1; tb[n]=c>>>0; } return tb; })();
+function crc32(bytes){ let c=0xFFFFFFFF; for(let i=0;i<bytes.length;i++) c = CRC_TABLE[(c^bytes[i])&0xFF] ^ (c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function makeZip(files){
+  const enc = new TextEncoder(); const chunks = []; const central = []; let offset = 0;
+  for(const f of files){
+    const nameBytes = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true); local.setUint16(4,20,true); local.setUint16(6,0x0800,true);
+    local.setUint16(8,0,true); local.setUint32(14,crc,true);
+    local.setUint32(18,data.length,true); local.setUint32(22,data.length,true);
+    local.setUint16(26,nameBytes.length,true);
+    chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true); cen.setUint16(4,20,true); cen.setUint16(6,20,true);
+    cen.setUint16(8,0x0800,true); cen.setUint16(10,0,true); cen.setUint32(16,crc,true);
+    cen.setUint32(20,data.length,true); cen.setUint32(24,data.length,true);
+    cen.setUint16(28,nameBytes.length,true); cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer), nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  }
+  const cenSize = central.reduce((a,c)=>a+c.length,0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true);
+  end.setUint32(12,cenSize,true); end.setUint32(16,offset,true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type:"application/zip" });
+}
+$("btnDownload").onclick = () => {
+  if(window.__NB_SINGLE){
+    saveFile("NB-" + TOOL_NAMES[window.__NB_SINGLE] + ".html",
+      new Blob([makeStandalone(window.__NB_SINGLE)], { type:"text/html;charset=utf-8" }));
+    return;
+  }
+  $("dlPanel").classList.toggle("show"); reportHeight();
+};
+document.querySelectorAll("#dlPanel button[data-dl]").forEach(btn=>{
+  btn.onclick = () => {
+    const k = btn.dataset.dl;
+    if(k === "full"){
+      saveFile("NB-AI工具箱-離線版.html", new Blob([makeStandalone(null)], { type:"text/html;charset=utf-8" }));
+    }else if(k === "package"){
+      const files = [{ name:"NB-AI工具箱-完整版.html", text:makeStandalone(null) }]
+        .concat(Object.keys(TOOL_NAMES).map(id=>({ name:"NB-" + TOOL_NAMES[id] + ".html", text:makeStandalone(id) })));
+      saveFile("NB-AI工具箱-打包下載.zip", makeZip(files));
+    }else{
+      saveFile("NB-" + TOOL_NAMES[k] + ".html", new Blob([makeStandalone(k)], { type:"text/html;charset=utf-8" }));
+    }
+    showToast("下載已開始，請查看瀏覽器的下載清單。");
+  };
+});
+
+/* ---------- tabs ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("active", x===b));
+    document.querySelectorAll("section.tool").forEach(s=>s.classList.toggle("active", s.id===b.dataset.tab));
+    reportHeight();
+  };
+});
+
+/* ---------- 分享 ---------- */
+async function copyText(t, btn){
+  try{ await navigator.clipboard.writeText(t);
+    if(btn){ const o=btn.textContent; btn.textContent="已複製 ✓"; setTimeout(()=>btn.textContent=o,1600); }
+    return true;
+  }catch(e){ showToast("複製失敗，請長按或選取文字手動複製。"); return false; }
+}
+function buildShare(elId, getText, subject){
+  const el = $(elId);
+  el.innerHTML = "<span class='lbl'>分享到：</span>" +
+    "<button type='button' data-k='sys'>📤 系統分享</button>" +
+    "<button type='button' data-k='mail'>✉️ 郵件</button>" +
+    "<button type='button' data-k='line'>LINE</button>" +
+    "<button type='button' data-k='wechat'>微信</button>" +
+    "<button type='button' data-k='wa'>WhatsApp</button>" +
+    "<button type='button' data-k='copy'>複製文字</button>" +
+    "<div class='share-panel' data-panel></div>";
+  const panel = el.querySelector("[data-panel]");
+  function showPanel(html){ panel.innerHTML = html; panel.classList.add("show"); reportHeight(); }
+  function hidePanel(){ panel.classList.remove("show"); panel.innerHTML=""; reportHeight(); }
+  async function copyFallback(text){
+    try{ await navigator.clipboard.writeText(text); return true; }catch(e){
+      const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      let ok=false; try{ ok=document.execCommand("copy"); }catch(e2){}
+      ta.remove(); return ok;
+    }
+  }
+  function openExternal(url){
+    const a=document.createElement("a"); a.href=url; a.target="_top"; a.rel="noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  el.querySelectorAll("button[data-k]").forEach(btn=>{
+    btn.onclick = async ()=>{
+      const text = getText();
+      if(!text){ showToast("請先產生內容，再分享。"); return; }
+      const k = btn.dataset.k;
+      if(k === "sys"){
+        hidePanel();
+        if(navigator.share){ try{ await navigator.share({ title:subject, text }); hidePanel(); return; }catch(e){ if(e && e.name==="AbortError") return; } }
+        const okSys = await copyFallback(text);
+        panel.dataset.mode="sys";
+        showPanel("<b>系統分享</b>：此瀏覽器/嵌入畫面不支援系統分享選單，" + (okSys ? "文字已複製 ✓，請打開要傳送的 App 貼上。" : "請複製下方文字後貼到 App。") +
+          "<br>也可以直接用上面的郵件／LINE／微信／WhatsApp 按鈕。" +
+          "<textarea readonly></textarea>");
+        const taSys = panel.querySelector("textarea"); taSys.value = text; taSys.onclick = ()=>taSys.select();
+      }else if(k === "mail"){
+        if(panel.classList.contains("show") && panel.dataset.mode==="mail"){ hidePanel(); return; }
+        panel.dataset.mode="mail";
+        showPanel("<b>用郵件分享</b>，選一種方式：" +
+          "<div class='row'><button type='button' data-m='gmail'>用 Gmail（Google 郵箱）開啟</button>" +
+          "<button type='button' data-m='default'>用預設郵件程式開啟</button></div>" +
+          "<div class='row'><input type='email' data-to placeholder='或填入收件者郵箱地址，例如 name@example.com'>" +
+          "<button type='button' data-m='addr'>寄到這個郵箱</button></div>" +
+          "<div data-msg style='color:#b06000'></div>");
+        const toInput = panel.querySelector("[data-to]");
+        panel.querySelector("[data-m='gmail']").onclick = ()=>{
+          const to = toInput.value.trim();
+          window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(to) +
+            "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text), "_blank");
+        };
+        panel.querySelector("[data-m='default']").onclick = ()=>{
+          openExternal("mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text));
+        };
+        panel.querySelector("[data-m='addr']").onclick = ()=>{
+          const to = toInput.value.trim();
+          if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){
+            panel.querySelector("[data-msg]").textContent = "請先填入正確的郵箱地址，或改用 Gmail／預設郵件程式開啟後再填收件者。";
+            toInput.focus(); return;
+          }
+          openExternal("mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text));
+        };
+      }else if(k === "line"){
+        hidePanel();
+        await copyFallback(text);
+        showToast("正在開啟 LINE App…文字也已複製，若 App 沒開啟可直接貼上。");
+        let appOpened = false;
+        const mark = ()=>{ appOpened = true; };
+        window.addEventListener("blur", mark, {once:true});
+        document.addEventListener("visibilitychange", mark, {once:true});
+        openExternal("line://msg/text/" + encodeURIComponent(text));
+        setTimeout(()=>{
+          if(!appOpened && !document.hidden)
+            window.open("https://line.me/R/msg/text/?" + encodeURIComponent(text), "_blank");
+        }, 1600);
+      }else if(k === "wechat"){
+        const ok = await copyFallback(text);
+        panel.dataset.mode="wechat";
+        showPanel("<b>分享到微信</b>：" + (ok ? "文字已複製 ✓" : "自動複製失敗，請複製下方文字。") +
+          "<br>1. 打開微信 App　2. 選要傳送的聊天　3. 在輸入框貼上並傳送。" +
+          "<br>電腦版微信不支援從網頁直接開啟（不像 LINE），請手動打開微信貼上；手機上可按「系統分享」直接選擇微信，或按下方按鈕開啟 App。" +
+          "<div class='row'><button type='button' data-w='web'>開啟微信網頁版（掃 QR Code 登入）</button>" +
+          "<button type='button' data-w='file'>文件傳輸助手網頁版（掃 QR）</button>" +
+          "<button type='button' data-w='open'>開啟微信 App（手機）</button></div>" +
+          "<br>網頁版開啟後用手機微信掃 QR Code 登入，再選聊天貼上傳送；若帳號不支援網頁版登入，請改用電腦版微信手動貼上。" +
+          "<textarea readonly></textarea>");
+        const ta = panel.querySelector("textarea"); ta.value = text;
+        ta.onclick = ()=>ta.select();
+        panel.querySelector("[data-w='web']").onclick = ()=>window.open("https://wx.qq.com/","_blank");
+        panel.querySelector("[data-w='file']").onclick = ()=>window.open("https://filehelper.weixin.qq.com/","_blank");
+        panel.querySelector("[data-w='open']").onclick = ()=>{
+          if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){ openExternal("weixin://"); }
+          else{ showToast("電腦版微信不支援從網頁喚起，文字已複製，請手動打開微信貼上傳送。"); }
+        };
+      }else if(k === "wa"){
+        hidePanel();
+        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+      }else if(k === "copy"){
+        hidePanel();
+        copyText(text, btn);
+      }
+    };
+  });
+}
+function showShare(elId){ $(elId).classList.add("show"); reportHeight(); }
+
+/* ---------- AI ---------- */
+function aiSettings(){
+  return { key:$("aiKey").value.trim(), base:$("aiBase").value.trim().replace(/\/+$/,""), model:$("aiModel").value.trim() };
+}
+try{
+  const saved = JSON.parse(localStorage.getItem("nb_ai") || localStorage.getItem("jiuge_ai") || "null");
+  if(saved){ $("aiKey").value = saved.key||""; $("aiBase").value = saved.base||$("aiBase").value; $("aiModel").value = saved.model||$("aiModel").value; }
+}catch(e){}
+$("btnSaveAi").onclick = ()=>{
+  try{ localStorage.setItem("nb_ai", JSON.stringify(aiSettings())); }catch(e){}
+  const s=$("sumAi"); s.style.display="block"; s.textContent="已儲存。key 只存在這台電腦的瀏覽器裡。"; reportHeight();
+};
+$("btnClearAi").onclick = ()=>{
+  $("aiKey").value=""; try{ localStorage.removeItem("nb_ai"); localStorage.removeItem("jiuge_ai"); }catch(e){}
+  const s=$("sumAi"); s.style.display="block"; s.textContent="key 已清除。"; reportHeight();
+};
+async function callAI(prompt, btn){
+  const s = aiSettings();
+  if(!s.key){
+    showToast("請先填入你自己的 API key，AI 功能才能使用。");
+    document.querySelector('nav.tabs button[data-tab="t5"]').click();
+    setTimeout(()=>$("aiKey").focus(), 60);
+    return null;
+  }
+  const old = btn ? btn.textContent : "";
+  if(btn){ btn.disabled = true; btn.textContent = "AI 處理中…"; }
+  try{
+    const r = await fetch(s.base + "/chat/completions", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + s.key },
+      body: JSON.stringify({ model:s.model, temperature:0.5, messages:[
+        {role:"system", content:"你是一位實用的日常生活助手，回答簡潔、清楚、口語自然，只輸出要求的內容，不要多餘說明。"},
+        {role:"user", content:prompt}
+      ]})
+    });
+    if(!r.ok) throw new Error("服務回應 " + r.status + "，請檢查 key、模型名稱與額度。");
+    const j = await r.json();
+    return (j.choices && j.choices[0] && j.choices[0].message.content || "").trim();
+  }catch(e){
+    showToast("AI 連線失敗：" + e.message);
+    return null;
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = old; }
+  }
+}
+function showOut(id, text){ const p=$(id); p.style.display="block"; p.textContent=text; reportHeight(); }
+
+/* ---------- 生活訊息助手 ---------- */
+let msgText = "";
+const SCENES = {
+  leave:{ zh:"想跟您請假：{p}我會事先把手邊工作交代清楚，緊急事項也可以隨時聯絡我。造成不便，敬請見諒，謝謝您的體諒。",
+          en:"I would like to request leave: {p} I will hand over my work in advance and remain reachable for urgent matters. Thank you for your understanding." },
+  thanks:{ zh:"真的很謝謝您：{p}這份心意我記在心裡，之後有需要幫忙的地方，請不要客氣，隨時跟我說。",
+           en:"Thank you so much: {p} I truly appreciate it. Please don't hesitate to let me know if I can ever return the favor." },
+  sorry:{ zh:"很抱歉：{p}這是我的疏忽，我會盡快處理並避免再發生。謝謝您的包容，也請您給我補救的機會。",
+          en:"I'm very sorry: {p} It was my oversight. I'll fix it as soon as possible and make sure it doesn't happen again. Thank you for your patience." },
+  invite:{ zh:"想邀請您一起聚聚：{p}時間和地點都可以配合您，看您哪天方便。很期待見面！",
+           en:"I'd love to invite you to get together: {p} I'm flexible on time and place—just let me know what works for you. Looking forward to seeing you!" },
+  followup:{ zh:"不好意思打擾，想跟您確認一下：{p}怕訊息被漏掉了，所以再提醒一次。您方便時回覆我即可，謝謝！",
+             en:"Sorry to bother you—just following up: {p} I wanted to make sure my message wasn't missed. Please reply whenever convenient. Thank you!" },
+  refund:{ zh:"您好，我想申請退換貨：{p}麻煩您告知後續處理方式與寄回地址，我會配合辦理。謝謝您的協助。",
+           en:"Hello, I'd like to request a return/exchange: {p} Please let me know the next steps and the return address. Thank you for your help." },
+  appointment:{ zh:"您好，想跟您預約/改期：{p}請問這個時間方便嗎？如果不方便，也請告訴我其他可行的時間，謝謝。",
+                en:"Hello, I'd like to book/reschedule an appointment: {p} Would that time work for you? If not, please let me know what times are available. Thank you." },
+  repair:{ zh:"您好，租屋處有地方需要維修：{p}想麻煩您安排師傅處理，我可以配合開門時間。謝謝您的協助。",
+           en:"Hello, something in the rental needs repair: {p} Could you please arrange a technician? I can be home to let them in. Thank you." },
+  congrats:{ zh:"恭喜您！{p}真的替您開心，這是您努力應得的。祝接下來一切順利，找時間一起慶祝！",
+             en:"Congratulations! {p} I'm truly happy for you—you've earned it. Wishing you continued success, and let's celebrate soon!" },
+  condolence:{ zh:"聽到消息很掛心：{p}請多保重，有任何需要幫忙的，隨時跟我說，我都在。",
+               en:"I was sorry to hear the news: {p} Please take care. If there's anything I can do, I'm here for you anytime." }
+};
+function genMsg(toneOverride){
+  const scene = SCENES[$("mScene").value], name = $("mName").value.trim(),
+        tone = toneOverride || $("mTone").value, lang = $("mLang").value;
+  let points = $("mPoints").value.trim();
+  if(!points){ showNotice("noteMsg","請先填重點內容，例如時間、原因或想說的話，再按「產生訊息」。"); $("mPoints").focus(); return ""; }
+  if(!/[。！？.!?]$/.test(points)) points += "。";
+  const greetZh = name ? name + "您好，" : "您好，";
+  const greetEn = name ? "Hi " + name + ", " : "Hello, ";
+  let zh = greetZh + scene.zh.replace("{p}", points);
+  let en = greetEn + scene.en.replace("{p}", points);
+  if(tone === "warm"){ zh = (name ? name + "，" : "") + scene.zh.replace("{p}", points).replace("敬請見諒，", ""); en = (name ? "Hi " + name + "! " : "Hi! ") + scene.en.replace("{p}", points); }
+  if(tone === "short"){ zh = greetZh + points + "謝謝！"; en = greetEn + points + " Thank you!"; }
+  return lang === "zh" ? zh : lang === "en" ? en : zh + "\n\n" + en;
+}
+$("btnMsg").onclick = ()=>{
+  msgText = genMsg(); if(!msgText) return;
+  showOut("outMsg", msgText); showShare("shareMsg");
+};
+$("btnAiMsg").onclick = async e=>{
+  if(!msgText){ msgText = genMsg(); if(!msgText) return; }
+  if(hasKey()){
+    const out = await callAI("請把以下訊息潤飾得更自然、得體，保留原意與所有時間/數字，不要新增承諾。只輸出潤飾後的訊息。\n\n" + msgText, e.target);
+    if(out){ msgText = out; showOut("outMsg", msgText); showShare("shareMsg"); }
+    return;
+  }
+  const altTone = $("mTone").value === "warm" ? "polite" : "warm";
+  const alt = genMsg(altTone);
+  if(alt){ msgText = alt; showOut("outMsg", msgText); showShare("shareMsg"); }
+  showNotice("noteMsg", NO_KEY_NOTE + "上面是換一種語氣的離線潤飾版。");
+};
+buildShare("shareMsg", ()=>msgText, "生活訊息");
+
+/* ---------- 冰箱料理助手 ---------- */
+let recipeText = "";
+const RECIPES = [
+  { name:"番茄炒蛋", time:10, ing:["番茄","蛋"], steps:"蛋先炒至半熟盛起，番茄下鍋炒出汁，加鹽和一點糖，倒回蛋拌勻即可。" },
+  { name:"蛋炒飯", time:10, ing:["飯","蛋","蔥"], steps:"熱油炒蛋，加入冷飯炒散，加鹽、醬油調味，起鍋前撒蔥花。" },
+  { name:"蒜炒高麗菜", time:10, ing:["高麗菜","蒜"], steps:"蒜爆香，下高麗菜大火快炒，加鹽調味，保持脆口。" },
+  { name:"涼拌小黃瓜", time:10, ing:["小黃瓜","蒜","醋"], steps:"小黃瓜拍碎切段，加鹽抓醃去水，拌入蒜末、醋、糖和香油。" },
+  { name:"皮蛋豆腐", time:5, ing:["皮蛋","豆腐","蔥"], steps:"豆腐切塊、皮蛋切瓣，淋醬油膏，撒蔥花即可。" },
+  { name:"青椒肉絲", time:20, ing:["青椒","豬肉","蒜"], steps:"肉絲以醬油、太白粉抓醃，熱油快炒盛起，再炒青椒與蒜，最後合炒調味。" },
+  { name:"蔥爆牛肉", time:15, ing:["牛肉","蔥","蒜"], steps:"牛肉片抓醃後大火快炒，加入蔥段、蒜與醬油，快速拌炒起鍋。" },
+  { name:"蝦仁炒蛋", time:10, ing:["蝦","蛋","蔥"], steps:"蝦仁先煎至變色，倒入蛋液輕推至半熟，撒蔥花。" },
+  { name:"麻婆豆腐", time:20, ing:["豆腐","絞肉","辣椒","蔥"], steps:"絞肉炒香，加辣豆瓣與水，放入豆腐小火燒入味，勾芡撒蔥花。" },
+  { name:"味噌豆腐湯", time:15, ing:["味噌","豆腐","海帶"], steps:"水煮滾放豆腐與海帶，熄火後化開味噌，避免久煮。" },
+  { name:"咖哩雞飯", time:40, ing:["咖哩","雞肉","馬鈴薯","紅蘿蔔","洋蔥"], steps:"洋蔥炒香，下雞肉與蔬菜拌炒，加水燉軟後放咖哩塊攪勻，配白飯。" },
+  { name:"馬鈴薯燉肉", time:35, ing:["馬鈴薯","豬肉","洋蔥","紅蘿蔔"], steps:"肉與洋蔥炒香，加水、醬油、糖，放入馬鈴薯與紅蘿蔔燉至軟爛。" },
+  { name:"香煎雞胸", time:15, ing:["雞胸","蒜"], steps:"雞胸以鹽、黑胡椒醃 10 分鐘，中火每面煎 4–5 分鐘，靜置後切片。" },
+  { name:"菇菇蔬菜湯", time:20, ing:["菇","高麗菜","紅蘿蔔"], steps:"蔬菜與菇加水煮滾，轉小火煮 10 分鐘，加鹽調味。" },
+  { name:"番茄義大利麵", time:20, ing:["義大利麵","番茄","蒜"], steps:"麵煮至彈牙，蒜與番茄炒成醬，拌入麵條加鹽與黑胡椒。" }
+];
+function parseIng(){
+  return $("fIng").value.split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean);
+}
+$("btnRecipe").onclick = ()=>{
+  const have = parseIng();
+  if(!have.length){ showNotice("noteRecipe","請先輸入冰箱裡的食材，再按配對或 AI 食譜。"); $("fIng").focus(); return; }
+  const maxTime = +$("fTime").value, serv = Math.max(1, +$("fServ").value || 2);
+  const has = ing => have.some(h => h.includes(ing) || ing.includes(h) || (ing==="蛋" && h.includes("雞蛋")));
+  const scored = RECIPES.filter(r=>r.time<=maxTime).map(r=>{
+    const got = r.ing.filter(has), miss = r.ing.filter(i=>!has(i));
+    return { ...r, got, miss, score: got.length / r.ing.length };
+  }).filter(r=>r.got.length).sort((a,b)=> b.score-a.score || a.time-b.time).slice(0,4);
+  if(!scored.length){
+    $("recipeList").innerHTML = "<div class='recipe'>目前配不到合適的家常菜，試試按「AI 產生專屬食譜」，或多加幾樣食材。</div>";
+    recipeText = ""; reportHeight(); return;
+  }
+  $("recipeList").innerHTML = scored.map(r =>
+    "<div class='recipe'><h3>" + esc(r.name) + "（約 " + r.time + " 分鐘・" + serv + " 人份）</h3>" +
+    "<span class='have'>已有：" + esc(r.got.join("、")) + "</span>" +
+    (r.miss.length ? "　<span class='miss'>還缺：" + esc(r.miss.join("、")) + "</span>" : "　<span class='have'>食材齊全 ✓</span>") +
+    "<br>做法：" + esc(r.steps) + "</div>").join("");
+  recipeText = "冰箱料理建議（" + serv + " 人份）\n" + scored.map(r =>
+    "・" + r.name + "（約 " + r.time + " 分鐘）" + (r.miss.length ? "，還缺：" + r.miss.join("、") : "，食材齊全") +
+    "\n  做法：" + r.steps).join("\n");
+  showShare("shareRecipe"); reportHeight();
+};
+function localRecipe(have, serv, pref){
+  const has = ing => have.some(h => h.includes(ing) || ing.includes(h) || (ing==="蛋" && h.includes("雞蛋")));
+  const scored = RECIPES.map(r=>({ ...r, got:r.ing.filter(has), miss:r.ing.filter(i=>!has(i)) }))
+    .filter(r=>r.got.length).sort((a,b)=> (b.got.length/b.ing.length)-(a.got.length/a.ing.length) || a.time-b.time);
+  if(scored.length){
+    const r = scored[0];
+    return "【" + r.name + "】" + serv + " 人份，約 " + r.time + " 分鐘" + (pref ? "（" + pref + "）" : "") +
+      "\n食材：" + r.ing.join("、") + "（份量依 " + serv + " 人份增減，調味料：鹽、醬油、食用油適量）" +
+      "\n已有：" + r.got.join("、") + (r.miss.length ? "\n還缺（採買清單）：" + r.miss.join("、") : "\n食材齊全，不用採買 ✓") +
+      "\n做法：" + r.steps +
+      "\n小提醒：起鍋前試味再調整鹹淡；葉菜類最後下鍋保持脆口。";
+  }
+  return "【冰箱清炒】" + serv + " 人份" + (pref ? "（" + pref + "）" : "") +
+    "\n食材：" + have.join("、") +
+    "\n做法：1. 食材洗淨切成好入口大小，肉類先以醬油、太白粉抓醃 10 分鐘。" +
+    "\n2. 熱鍋下油，先炒耐煮的食材，再下易熟的，大火快炒。" +
+    "\n3. 加鹽或醬油調味，起鍋前試味。" +
+    "\n採買清單：無（用現有食材完成）";
+}
+$("btnAiRecipe").onclick = async e=>{
+  const have = parseIng();
+  if(!have.length){ showNotice("noteRecipe","請先輸入冰箱裡的食材，再按配對或 AI 食譜。"); $("fIng").focus(); return; }
+  const serv = Math.max(1, +$("fServ").value || 2), pref = $("fPref").value.trim();
+  if(hasKey()){
+    const out = await callAI("我冰箱有這些食材：" + have.join("、") + "。請設計一道 " + serv + " 人份的家常菜" +
+      (pref ? "，口味/忌口：" + pref : "") + "，盡量只用現有食材。請輸出：菜名、所需食材與份量、步驟（編號）、還需要採買的清單（如無則寫無）。", e.target);
+    if(out){ recipeText = out; showOut("outRecipe", out); showShare("shareRecipe"); }
+    return;
+  }
+  recipeText = localRecipe(have, serv, pref);
+  showOut("outRecipe", recipeText); showShare("shareRecipe");
+  showNotice("noteRecipe", NO_KEY_NOTE);
+};
+buildShare("shareRecipe", ()=>recipeText, "冰箱料理建議");
+
+/* ---------- 健康生活計算器 ---------- */
+let healthText = "", healthStats = null;
+$("btnHealth").onclick = ()=>{
+  const sex=$("hSex").value, age=+$("hAge").value||0, h=+$("hHeight").value||0, w=+$("hWeight").value||0,
+        act=+$("hAct").value||1.375, goal=$("hGoal").value;
+  if(!age||!h||!w){ showNotice("noteHealth","請填年齡、身高與體重，再按「計算」。"); return; }
+  const bmi = w / Math.pow(h/100, 2);
+  const cat = bmi<18.5 ? "過輕" : bmi<24 ? "正常範圍" : bmi<27 ? "過重" : "肥胖範圍";
+  const bmr = Math.round(10*w + 6.25*h - 5*age + (sex==="m" ? 5 : -161));
+  const tdee = Math.round(bmr * act);
+  const target = goal==="lose" ? Math.max(1200, tdee-500) : goal==="gain" ? tdee+300 : tdee;
+  const waterLo = Math.round(w*30/100)*100, waterHi = Math.round(w*35/100)*100;
+  const bed = $("hBed").value || "23:00";
+  const [bh,bm] = bed.split(":").map(Number);
+  const wake = cycles => {
+    const t = (bh*60+bm+15+cycles*90) % 1440;
+    return String(Math.floor(t/60)).padStart(2,"0") + ":" + String(t%60).padStart(2,"0");
+  };
+  healthStats = { sex, age, h, w, bmi:bmi.toFixed(1), cat, bmr, tdee, target, goal };
+  const kv = $("healthKv"); kv.style.display = "grid";
+  kv.innerHTML =
+    "<div><b>" + bmi.toFixed(1) + "</b><span>BMI（" + cat + "）</span></div>" +
+    "<div><b>" + bmr + " 大卡</b><span>基礎代謝 BMR</span></div>" +
+    "<div><b>" + tdee + " 大卡</b><span>每日總消耗 TDEE</span></div>" +
+    "<div><b>" + target + " 大卡</b><span>建議每日攝取（" + (goal==="lose"?"減重":goal==="gain"?"增肌增重":"維持") + "）</span></div>" +
+    "<div><b>" + waterLo + "–" + waterHi + " ml</b><span>建議每日飲水</span></div>";
+  const sum = $("sumHealth"); sum.style.display = "block";
+  sum.innerHTML = "若 " + bed + " 就寢（約 15 分鐘入睡），依 90 分鐘睡眠週期，建議起床時間：" +
+    "4 週期 <b>" + wake(4) + "</b>、5 週期 <b>" + wake(5) + "</b>、6 週期 <b>" + wake(6) + "</b>。" +
+    (goal==="lose" && tdee-500 < 1200 ? "<br>⚠️ 減重熱量已下限保護為 1200 大卡，不建議再低，請諮詢專業人員。" : "");
+  healthText = "我的健康生活數字\nBMI：" + bmi.toFixed(1) + "（" + cat + "）\n基礎代謝：" + bmr + " 大卡\n每日總消耗：" + tdee +
+    " 大卡\n建議每日攝取：" + target + " 大卡\n建議飲水：" + waterLo + "–" + waterHi + " ml\n" +
+    bed + " 就寢，建議起床：" + wake(5) + "（5 個睡眠週期）";
+  showShare("shareHealth"); reportHeight();
+};
+function localHealthPlan(s, pref){
+  const perMeal = Math.round(s.target/3/10)*10;
+  const goalZh = s.goal==="lose" ? "減重" : s.goal==="gain" ? "增肌增重" : "維持體重";
+  return "【一週飲食運動建議（離線版）】目標：" + goalZh + "，每日約 " + s.target + " 大卡" + (pref ? "（" + pref + "）" : "") +
+    "\n飲食方向：每餐約 " + perMeal + " 大卡；每餐一掌心蛋白質（蛋、魚、雞、豆腐）、半盤蔬菜、一拳頭全穀主食；少含糖飲料與油炸，晚餐不過晚。" +
+    "\n週一：快走 30 分鐘＋深蹲、靠牆伏地挺身各 2 組" +
+    "\n週二：伸展或瑜珈 20 分鐘，早睡" +
+    "\n週三：快走 30 分鐘＋彈力帶划船、橋式各 2 組" +
+    "\n週四：休息，飯後散步 10 分鐘" +
+    "\n週五：快走或騎車 40 分鐘＋核心訓練 10 分鐘" +
+    "\n週六：戶外活動 1 小時（爬山、游泳、球類）" +
+    "\n週日：休息，準備下週食材" +
+    "\n本週小目標：每天喝足水、每餐先吃蔬菜、固定就寢時間。循序漸進，身體不適就休息。";
+}
+$("btnAiHealth").onclick = async e=>{
+  if(!healthStats){ $("btnHealth").click(); if(!healthStats) return; }
+  const s = healthStats, pref = $("hPref").value.trim();
+  if(hasKey()){
+    const out = await callAI("我是" + (s.sex==="m"?"男性":"女性") + "，" + s.age + " 歲，身高 " + s.h + " cm，體重 " + s.w +
+      " kg，BMI " + s.bmi + "，每日總消耗約 " + s.tdee + " 大卡，目標每日攝取約 " + s.target + " 大卡" +
+      (pref ? "，飲食偏好/忌口：" + pref : "") +
+      "。請給我一週的飲食與運動建議：每天三餐方向（家常、好取得）、運動安排（循序漸進）、一個本週小目標。簡潔條列，不要醫療診斷。", e.target);
+    if(out){ healthText = out; showOut("outHealth", out); showShare("shareHealth"); }
+    return;
+  }
+  healthText = localHealthPlan(s, pref);
+  showOut("outHealth", healthText); showShare("shareHealth");
+  showNotice("noteHealth", NO_KEY_NOTE);
+};
+buildShare("shareHealth", ()=>healthText, "健康生活建議");
+
+/* ---------- 航空貨運小幫手 ---------- */
+let mailText = "";
+$("btnCargo").onclick = ()=>{
+  const L=+$("cL").value||0, W=+$("cW").value||0, H=+$("cH").value||0, pcs=Math.max(1,+$("cPcs").value||1),
+        kg=+$("cKg").value||0, div=+$("cDiv").value||6000, cap=+$("cCap").value||0;
+  if(!L||!W||!H){ showNotice("noteCargo","請輸入長、寬、高，再按「計算並產生通知信」。"); return; }
+  const volEach = L*W*H/div, chargeEach = Math.max(kg, volEach);
+  const realTotal = kg*pcs, chargeTotal = chargeEach*pcs;
+  const kv = $("cargoKv"); kv.style.display = "grid";
+  kv.innerHTML =
+    "<div><b>" + volEach.toFixed(1) + " kg</b><span>每件材積重</span></div>" +
+    "<div><b>" + chargeEach.toFixed(1) + " kg</b><span>每件計費重</span></div>" +
+    "<div><b>" + chargeTotal.toFixed(1) + " kg</b><span>總計費重（" + pcs + " 件）</span></div>" +
+    "<div><b>" + realTotal.toFixed(1) + " kg</b><span>總實重</span></div>" +
+    (cap ? "<div><b>" + Math.round(chargeTotal/cap*100) + "%</b><span>占分配容量 " + cap + " kg" +
+      (chargeTotal>cap ? "，已超出配額 " + (chargeTotal-cap).toFixed(1) + " kg" : "，未超出配額") + "</span></div>" : "");
+  const type = $("cType").value, sit = $("cSit").value;
+  const flight = $("cFlight").value.trim(), cust = $("cCust").value.trim() || "客戶";
+  const sitZh = { ontime:"航班準時，貨物將依原訂計畫出發",
+                  delay:"航班延誤，出貨時間將順延",
+                  rebook:"已改訂後續航班出貨",
+                  split:"因艙位問題，需分批出貨" }[sit];
+  const sitEn = { ontime:"the flight is on schedule and your shipment will depart as planned",
+                  delay:"the flight is delayed and shipment will be postponed",
+                  rebook:"your shipment has been rebooked on a later flight",
+                  split:"due to cargo space constraints, your shipment will be split into batches" }[sit];
+  const followZh = sit==="ontime"
+    ? "我們會持續追蹤航班狀態，如有變化會第一時間通知您。"
+    : (type==="醫療用品"||type==="急件"||type==="航空器材")
+      ? "此票為" + type + "，我們已列為優先處理，並會主動回報最新狀態。"
+      : "我們會盡力安排最早可行的航班，並主動回報最新狀態。";
+  const followEn = sit==="ontime"
+    ? "We will keep tracking the flight and notify you immediately of any change."
+    : "We are handling it as a priority and will keep you updated.";
+  const sorryZh = sit==="ontime" ? "謝謝您的託付。" : "造成不便，敬請見諒。";
+  const sorryEn = sit==="ontime" ? "Thank you for shipping with us." : "We apologize for the inconvenience.";
+  /* 分配容量（配額）檢查與處理方式 */
+  let quotaZh = "", quotaEn = "";
+  const sumC = $("sumCargo");
+  if(cap > 0){
+    const pct = Math.round(chargeTotal/cap*100);
+    if(chargeTotal <= cap){
+      const left = (cap - chargeTotal).toFixed(1);
+      sumC.style.display = "block";
+      sumC.innerHTML = "✅ <b>未超出配額</b>：總計費重 " + chargeTotal.toFixed(1) + " kg，占分配容量 " + cap +
+        " kg 的 " + pct + "%，尚餘 " + left + " kg。<br>處理方式：全數依原訂計畫出貨，不需分批。";
+      quotaZh = "本票總計費重約 " + chargeTotal.toFixed(1) + " kg，在分配容量 " + cap + " kg 之內（占 " + pct +
+        "%），全數依原訂計畫出貨，不需分批。";
+      quotaEn = "The total chargeable weight of approx. " + chargeTotal.toFixed(1) + " kg is within the allocated capacity of " +
+        cap + " kg (" + pct + "%), so the full shipment will depart as planned with no split required.";
+    }else{
+      const over = (chargeTotal - cap).toFixed(1);
+      const fitPcs = Math.max(0, Math.floor(cap / chargeEach));
+      const fitKg = (fitPcs * chargeEach).toFixed(1);
+      const restPcs = pcs - fitPcs;
+      const restKg = (restPcs * chargeEach).toFixed(1);
+      const urgent = (type==="醫療用品" || type==="急件" || type==="航空器材");
+      const handleZh = urgent
+        ? "此票為" + type + "，列為優先：先出 " + fitPcs + " 件（約 " + fitKg + " kg），其餘 " + restPcs +
+          " 件（約 " + restKg + " kg）立即協調加艙或改訂最近的後續航班，並主動回報確認結果。"
+        : "分批處理：先出 " + fitPcs + " 件（約 " + fitKg + " kg），其餘 " + restPcs + " 件（約 " + restKg +
+          " kg）改訂後續航班；如需全數同班出貨，可申請加艙，費用與可行性再另行確認。";
+      const handleEn = urgent
+        ? "As this is a priority shipment, " + fitPcs + " piece(s) (approx. " + fitKg + " kg) will depart first, and we are " +
+          "arranging additional space or the next available flight for the remaining " + restPcs + " piece(s) (approx. " + restKg +
+          " kg). We will confirm the outcome proactively."
+        : "The shipment will be split: " + fitPcs + " piece(s) (approx. " + fitKg + " kg) depart first, and the remaining " +
+          restPcs + " piece(s) (approx. " + restKg + " kg) are rebooked on a later flight. Additional space for a single-flight " +
+          "departure can be requested, subject to availability and charges.";
+      sumC.style.display = "block";
+      sumC.innerHTML = "⚠️ <b>已超出配額 " + over + " kg</b>：總計費重 " + chargeTotal.toFixed(1) + " kg，占分配容量 " +
+        cap + " kg 的 " + pct + "%。<br>處理方式：" + handleZh;
+      quotaZh = "本票總計費重約 " + chargeTotal.toFixed(1) + " kg，已超出分配容量 " + cap + " kg 共 " + over +
+        " kg（占 " + pct + "%）。處理結果：" + handleZh;
+      quotaEn = "The total chargeable weight of approx. " + chargeTotal.toFixed(1) + " kg exceeds the allocated capacity of " +
+        cap + " kg by " + over + " kg (" + pct + "%). Handling: " + handleEn;
+    }
+  }else{
+    sumC.style.display = "none"; sumC.innerHTML = "";
+  }
+  const typeEn = {"一般貨":"general cargo","急件":"urgent","醫療用品":"medical supplies","易腐貨":"perishable","危險品":"dangerous goods","航空器材":"aircraft parts (AOG)"}[type] || type;
+  const typeNoteZh = type==="危險品"
+    ? "本票為危險品，須備妥危險品申報單（DGD）、UN 編號與合規包裝標籤，並經航空公司審核接受後方可出貨；部分品項僅限貨機載運，實際以航空公司規定為準。"
+    : type==="航空器材"
+    ? "本票為航空器材（AOG），已列為優先處理，我們會優先確認艙位並主動回報。"
+    : "";
+  const typeNoteEn = type==="危險品"
+    ? "This is a dangerous goods shipment: a Shipper's Declaration (DGD), UN number and compliant packing/labels are required, subject to airline acceptance; some items are cargo-aircraft only, per airline regulations."
+    : type==="航空器材"
+    ? "This is an aircraft parts (AOG) shipment and is being handled as a priority; we will confirm space and update you proactively."
+    : "";
+  if(typeNoteZh && sumC.style.display !== "block"){ sumC.style.display = "block"; sumC.innerHTML = "ℹ️ " + typeNoteZh; }
+  else if(typeNoteZh){ sumC.innerHTML += "<br>ℹ️ " + typeNoteZh; }
+  mailText =
+    "【中文】\n" + cust + "您好：\n關於您這票" + type + (flight ? "（航班 " + flight + "）" : "") + "，" + sitZh + "。" + followZh + quotaZh + (typeNoteZh ? typeNoteZh : "") +
+    "\n本票共 " + pcs + " 件，總計費重約 " + chargeTotal.toFixed(1) + " kg。如有任何問題，請直接回覆本訊息，我們會立即協助。" + sorryZh + "\n\n" +
+    "[English]\nDear customer,\nRegarding your " + type + " shipment" + (flight ? " (flight " + flight + ")" : "") + ", " + sitEn +
+    ". " + followEn + (quotaEn ? " " + quotaEn : "") + (typeNoteEn ? " " + typeNoteEn : "") + "\nTotal: " + pcs + " piece(s), chargeable weight approx. " +
+    chargeTotal.toFixed(1) + " kg. Please reply to this message if you need any assistance. " + sorryEn;
+  showOut("outCargo", mailText); showShare("shareCargo");
+};
+$("btnAiPolish").onclick = async e=>{
+  if(!mailText){ showNotice("noteCargo","請先按「計算並產生通知信」，再按 AI 潤飾。"); return; }
+  if(hasKey()){
+    const out = await callAI("請把以下航空貨運通知信潤飾得更專業、禮貌、清楚，保留中英雙語與所有數字，不要新增承諾。只輸出潤飾後的信件。\n\n" + mailText, e.target);
+    if(out){ mailText = out; showOut("outCargo", mailText); showShare("shareCargo"); }
+    return;
+  }
+  if(mailText.indexOf("主旨：") !== 0){
+    const flight = $("cFlight").value.trim();
+    mailText = "主旨：航空貨運通知" + (flight ? "（航班 " + flight + "）" : "") +
+      " / Air Cargo Shipment Notice\n\n" + mailText + "\n\n敬祝商祺\nBest regards";
+    showOut("outCargo", mailText); showShare("shareCargo");
+  }
+  showNotice("noteCargo", NO_KEY_NOTE + "上面已加上主旨與結尾敬語。");
+};
+buildShare("shareCargo", ()=>mailText, "航空貨運通知");
+</script>
+</body>
+</html>
